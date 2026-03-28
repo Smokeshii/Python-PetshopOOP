@@ -1,0 +1,131 @@
+from datetime import datetime, date
+
+
+
+
+class Appointment:
+    #setting instance variables to their respective empty variables
+    def __init__(self, owner):
+        self.begin_date = None
+        self.end_date = None
+        self.day_rate = 0.0
+        self.total_days = 0.0
+        self.total_cost = 0.0
+        self.owner = owner
+#creating method that calculates the total days in the pet shop
+    def  calc_days(self):
+        total_days = (self.end_date - self.begin_date).days
+#meets the instruction of total days in calc being 1 no matter what
+        if total_days <= 0:
+            total_days = 1
+# calculating total cost and returning the total days
+        self.total_days = total_days
+        self.total_cost = self.total_days * self.day_rate
+        return self.total_days
+ # setting the instance variables for the dates  
+    def set_appointment(self, begin_date, end_date, day_rate):
+        self.begin_date = begin_date
+        self.end_date = end_date
+        self.day_rate = day_rate
+
+
+        self.calc_days()
+
+
+        self.owner.balance = self.total_cost
+#setting up variables again
+class Customer:
+    company_name = "Critter Watch"
+    def __init__(self, first_name, last_name, address1,address2, city, state, zip_code):
+ #using.strip() in order to make sure that there are no trailing or leading spaces in the variables      
+        self.first_name = first_name.strip()
+        self.last_name = last_name.strip()
+        self.address1 = address1.strip()
+        self.address2 = address2
+        self.city = city
+        self.state = state
+        self.zip = zip_code
+#set balance to 0.0 as requested and cust_pet to None as requested
+        self.balance = 0.0
+
+
+        self.cust_pet = None
+        self.cust_id = self.gen_id(self.first_name, self.last_name, self.address1)
+#creating gen_id to have only the first 3 letters of first and last name, and first five for address
+    def gen_id(self, first_name, last_name, address1):
+        cutFirst = first_name[0:3]
+        cutLast = last_name[0:3]
+        cutAdd = address1[0:5]
+#removed spaces using the.replace command
+        cust_id = (cutFirst + cutLast + cutAdd).replace(" ", "")
+        return cust_id
+#adding return_bill to return the greand2677e and the rest of the customer information
+    def return_bill(self):
+# re adding these variables as their original variable was created in a different class
+# so anything with first name or address1 was already included in the class but begin_date was from appointment class
+# from there we return the string for the solution to the project (part 1) by outputting all the information in one string #
+        pet_name = self.cust_pet.pet_name
+        begin_date = self.cust_pet.appointment.begin_date.strftime("%m/%d/%Y")
+        end_date = self.cust_pet.appointment.end_date.strftime("%m/%d/%Y")
+        return (f"Customer {self.cust_id} with name {self.first_name} {self.last_name} owes ${self.balance:.2f} for {pet_name}'s stay from {begin_date} to {end_date}.")
+    def make_payment(self, charge):
+        self.balance = self.balance - float(charge)
+#now making the pet class passing the pet name breed and age)
+class Pet:
+    def __init__(self, pet_name, breed, age, owner):
+        self.pet_name = pet_name
+        self.breed = breed
+        self.age = int(age)
+#calling the appointment constructor through the owner
+        self.appointment = Appointment(owner)
+
+
+
+
+#actually gathering the variables necessary to run the program by the user.
+#Also filling out the customer and pet requirements
+# and finally printing the information, the current bill, the payment, then the bill again!
+first_name = input("Please Enter Your First Name: ").strip()
+last_name = input("Please Enter Your Last Name: ").strip()
+address1 = input("Please Enter Your address: ").strip()
+address2 = input("Please Enter Your Second Address: ").strip()
+city = input("Please Enter Your City: ").strip()
+state = input("Please Enter Your State Initials: ").strip()
+zip_code = input("Please Enter Your Zip Code: ").strip()
+#prints the customer methods using the variables inputted by the user that double as the parameters for the functions
+cust = Customer(first_name, last_name, address1, address2, city, state, zip_code)
+#will be doing the same for the Pet las, and for the appointment class
+pet_name = input("What is your pet's name? ")
+breed = input("What is your pet's breed? ")
+age = int(input("what is your pets age? "))
+
+
+cust.cust_pet = Pet(pet_name, breed, age, cust)
+
+
+
+day_rate = float(input("Enter the daily rate: "))
+
+
+begin_date = datetime.strptime(input("Enter Start date in the format m/d/y: "), "%m/%d/%Y").date()
+end_date =  datetime.strptime(input("Enter the finish date in the format m/d/y: "),"%m/%d/%Y").date()
+
+
+cust.cust_pet.appointment.set_appointment(begin_date, end_date, day_rate)
+#returning the userid and the bill, also inputting the payment that the user wants to pay at the moment
+#will return the bill and balance if the bill is not paid completely
+
+
+#will thank the customer if the bill is paid and the program will end
+
+
+while (cust.balance > 0):
+    print(cust.return_bill())
+    payment= float(input("how much do you want to pay right now? "))
+    cust.make_payment(payment)
+
+
+    if cust.balance > 0:
+        print(f"Remaining balance: ${cust.balance:.2f}\n")
+    else: print("Thank you for paying your balance in full!")
+
